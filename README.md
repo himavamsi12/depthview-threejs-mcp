@@ -68,7 +68,7 @@ The same test scene, before and after one `add_effect` call:
 | -------------- | ------------ | ---------- |
 | ![A chrome blob reflecting a studio](docs/fx-liquid-metal.jpg) | ![A soap-film bubble round the objects](docs/fx-iridescent.jpg) | ![A sphere burning away along a glowing edge](docs/fx-dissolve.jpg) |
 
-Also `point-wave`, `gradient-mesh`, `flame`, `caustics`, `sun`, `nebula`, `grid`,
+Also `point-wave`, `gradient-mesh`, `flame`, `caustics`, `star`, `nebula`, `grid`,
 `ring-pulse`, `toon` and `electric`. The `effects-cookbook` guide maps what a developer asks
 for to the effect to start from, and gives the patch for putting a look on their own model.
 

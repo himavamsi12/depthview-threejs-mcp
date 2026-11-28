@@ -4,7 +4,7 @@ One install gives Claude Code the Depthview MCP server, the skill that teaches t
 and the slash commands the server provides:
 
 ```text
-/plugin marketplace add himavamsi12/depthview-plugin
+/plugin marketplace add himavamsi12/depthview-threejs-mcp
 /plugin install depthview@depthview
 ```
 

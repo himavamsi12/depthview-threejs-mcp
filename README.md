@@ -7,7 +7,7 @@ server and the skill that teaches Claude to build, light, review and tune three.
 React Three Fiber sites, with or without the Depthview Chrome extension.
 
 ```text
-/plugin marketplace add himavamsi12/depthview-plugin
+/plugin marketplace add himavamsi12/depthview-threejs-mcp
 /plugin install depthview@depthview
 ```
 

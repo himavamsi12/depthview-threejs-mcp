@@ -2,7 +2,7 @@
   "name": "depthview",
   "description": "Tune a live three.js / React Three Fiber scene with Claude through the Depthview Chrome extension: read the running scene, change lights, cameras and materials on the page, check with screenshots, and write the values into your source.",
   "version": "0.5.0",
-  "repository": "https://github.com/himavamsi12/depthview-plugin",
+  "repository": "https://github.com/himavamsi12/depthview-threejs-mcp",
   "license": "MIT",
   "keywords": ["three.js", "react-three-fiber", "3d", "webgl", "mcp"]
 }

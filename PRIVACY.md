@@ -52,4 +52,4 @@ purpose other than the feature you used.
 
 ## Contact
 
-Questions or requests: open an issue at https://github.com/himavamsi12/depthview-plugin/issues.
+Questions or requests: open an issue at https://github.com/himavamsi12/depthview-threejs-mcp/issues.

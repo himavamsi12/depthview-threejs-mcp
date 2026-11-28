@@ -49,6 +49,66 @@ The whole frame:
 The same audit also found a colour texture not marked sRGB, and that was fixed too.
 
 
+## Effects by name
+
+*Arrives with `depthview-mcp` 0.6.0. npm has 0.5.1 today.*
+
+Ask the agent for "a portal", "a chrome blob", "make it burn away". Fifteen ready shader
+effects are added to the live page in one call each, tuned by their uniforms, then written
+out as a React Three Fiber component or a three.js module. Every one was compiled and looked
+at on a real page before it shipped.
+
+The same test scene, before and after one `add_effect` call:
+
+| Before | `portal` | `metaballs` |
+| ------ | -------- | ----------- |
+| ![A plain test scene: a cube and a sphere on a floor](docs/fx-plain.jpg) | ![The same scene with a swirling portal ring](docs/fx-portal.jpg) | ![The same scene with blue blobs that melt into each other](docs/fx-metaballs.jpg) |
+
+| `liquid-metal` | `iridescent` | `dissolve` |
+| -------------- | ------------ | ---------- |
+| ![A chrome blob reflecting a studio](docs/fx-liquid-metal.jpg) | ![A soap-film bubble round the objects](docs/fx-iridescent.jpg) | ![A sphere burning away along a glowing edge](docs/fx-dissolve.jpg) |
+
+Also `point-wave`, `gradient-mesh`, `flame`, `caustics`, `sun`, `nebula`, `grid`,
+`ring-pulse`, `toon` and `electric`. The `effects-cookbook` guide maps what a developer asks
+for to the effect to start from, and gives the patch for putting a look on their own model.
+
+## A drawn look instead of a lit one
+
+*Arrives with 0.6.0.* One post pass turns a realistic scene into a stylised one: pixels with
+an ordered dither, or flat bands with an ink line. It snaps brightness and keeps hue, so the
+scene's own colours become the palette.
+
+| Before | Pixel and dither | Flat bands and ink |
+| ------ | ---------------- | ------------------ |
+| ![The product page as built: glass, brass, soft light](docs/realism-built.jpg) | ![The same frame in blocks of four pixels with a dither pattern](docs/look-pixel.jpg) | ![The same frame in flat bands of colour with a dark outline](docs/look-poster.jpg) |
+
+## Is it finished? A score, not an opinion
+
+*Arrives with 0.6.0.* `scripts/score-site.mjs <url>` runs the tools on a page and checks
+eight gates. The two reference sites built with the skill, and three pages that should fail:
+
+```text
+Noctua (reference)        8 of 8 gates passed
+Abyssal (reference)       8 of 8 gates passed
+Old starter scene         7 of 8    FAIL review: a hard horizontal line crosses the frame
+Deliberate-bugs page      4 of 7    FAIL diagnose: canvas drawn at 50% resolution, texture too small,
+                                         NaN in a transform, depth range 1,000,000,000 : 1 ...
+Canvas with no size       3 of 6    FAIL diagnose: the canvas has no size on the page
+```
+
+Behind it are two new tools:
+
+- **`diagnose`**: one call for "it does not work". Page and canvas, three.js and scene,
+  errors and failed shaders, the drawn frame, frame cost, memory, lights, design; findings
+  worst first, each with its fix. With no scene at all it says why.
+- **`audit_motion`**: follows every object at rest and down the scroll. Finds a scene with
+  nothing alive in it, an object that snaps from one place to another, one that jumps at a
+  point of the scroll, and animation nobody can see.
+
+**WebGPU scenes** are read too: on bruno-simon.com (three.js r187, `WebGPURenderer`) the
+tools read 817 objects and measured 255 draw calls. The realism look, effects and shader
+tools need `WebGLRenderer` and say so on a WebGPU page.
+
 ## Realism
 
 Good render settings are not a good picture. The scene on the left has tone mapping, studio

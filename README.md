@@ -26,18 +26,28 @@ it, and a faint shade sits behind the copy.
 | ------ | ----- |
 | ![Before: a white headline over pale, bright sun shafts](docs/review-hero-before.jpg) | ![After: the sun shafts fall on the right, the headline sits on darker water](docs/review-hero-after.jpg) |
 
-**2. The gauge and the scene were out of step with the copy.** With the section headed
-"3,800 m · The abyss" on screen, the gauge still read 3,424 m and "Midnight zone", in the
-wrong accent colour; the chimneys sat small in one corner and over a third of the frame was
-flat black. Fix: each station is reached when its section is centred, the camera moved closer
-and lower, the vent lights reach further, the smoke is denser.
+**2. Jagged, pixelated edges.** The most common reason a three.js page looks cheap on a
+laptop or a phone. `audit_visuals` measured the drawn frame and named it: *"The canvas is
+drawn at 50% of the screen's resolution and stretched: drawing buffer 1440 × 900 on a 2×
+screen, needs 2880 × 1800"*, with the fix for the source:
+`renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))`, the same on the composer,
+and `samples: 4` on its render target. A second audit confirmed it: edges with no in-between
+pixel fell from 40% to 16%.
+
+Same detail of both frames, at screen resolution:
 
 | Before | After |
 | ------ | ----- |
-| ![Before: small chimneys in a corner, gauge reading 3,424 m, midnight zone](docs/review-abyss-before.jpg) | ![After: chimneys fill the right of the frame, gauge reading the abyss](docs/review-abyss-after.jpg) |
+| ![Before: the edge of the glass is a staircase and the flutes of the cap break into blocks](docs/edges-before.jpg) | ![After: a clean edge line and even flutes](docs/edges-after.jpg) |
 
-After the fixes `review_site` reports no issue across seven stops, desktop and phone, and the
-vents draw 28% fewer triangles (184,656 to 132,856) with the same picture.
+The whole frame:
+
+| Before | After |
+| ------ | ----- |
+| ![Before: the cap close-up, drawn at half resolution](docs/edges-whole-before.jpg) | ![After: the same frame at full resolution with multisampling](docs/edges-whole-after.jpg) |
+
+The same audit also found a colour texture not marked sRGB, and that was fixed too.
+
 
 ## Realism
 

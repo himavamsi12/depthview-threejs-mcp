@@ -39,6 +39,34 @@ and lower, the vent lights reach further, the smoke is denser.
 After the fixes `review_site` reports no issue across seven stops, desktop and phone, and the
 vents draw 28% fewer triangles (184,656 to 132,856) with the same picture.
 
+## Realism
+
+Good render settings are not a good picture. The scene on the left has tone mapping, studio
+lighting, soft shadows and bevels in place, and scores 97 out of 100 on the render check. It
+is still a block on a cylinder with a hard horizon line.
+
+The skill now carries the method that makes the difference, and `review_site` measures what
+the render check cannot. On the right is a product page Claude built from an empty folder
+with it: plain three.js, no model files.
+
+| Render settings in order | Built with the method |
+| ------------------------ | --------------------- |
+| ![A brushed block on a grey cylinder, a flat grey floor ending in a hard line](docs/realism-starter.jpg) | ![A glass perfume bottle with amber liquid and a fluted brass cap on a stone plinth](docs/realism-built.jpg) |
+
+What changed between the two:
+
+- **A subject, modelled in code.** A bevelled glass block, a liquid inside it, a brass cap
+  with 120 flutes cut into it, a foil label drawn on a canvas.
+- **A studio to reflect.** Glass and metal show only their surroundings: a dark room with a
+  few bright panels, placed like soft boxes.
+- **No horizon.** Fog in the background colour, a glow behind the subject, a pool of light on
+  the floor, a contact shadow.
+- **Three materials that differ:** clear glass, polished brass, rough stone.
+- **A page around it:** type chosen for the brand, copy on the calm side of the frame, one
+  camera view per section.
+
+![Close on the brass cap: every flute catches a line of light](docs/realism-detail.jpg)
+
 ## The extension
 
 Claude does the making through the MCP server. The Depthview Chrome extension is where you

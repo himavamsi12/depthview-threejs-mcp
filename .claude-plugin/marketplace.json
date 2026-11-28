@@ -1,0 +1,13 @@
+{
+  "name": "depthview",
+  "owner": { "name": "Depthview" },
+  "description": "Depthview for Claude Code: the MCP server and the skill in one install.",
+  "plugins": [
+    {
+      "name": "depthview",
+      "source": "./plugins/claude-code",
+      "description": "Tune a live three.js / React Three Fiber scene with Claude through the Depthview Chrome extension.",
+      "license": "MIT"
+    }
+  ]
+}

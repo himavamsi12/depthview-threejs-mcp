@@ -95,8 +95,10 @@ tabs.
   or JSON, with original and new values), **Copy for AI** (a message listing each change with
   file and line: works without the MCP server), **Apply to code** (writes through the local
   server), **Keep changes on the page after exit**.
-- **AI agent & code sync (local)**: **Port** and **Pairing code**. This is where the developer
-  types the code from `get_status`. Shows the edits sent to the server and their status.
+- **Connect AI agent** (top bar, right; reads **Agent connected** when paired): opens a card
+  where the developer types the code from `get_status` (the port is under "Port 7411: change").
+  The first pairing is remembered: later sessions reconnect by themselves, and **Disconnect**
+  forgets it. The card also shows the edits sent to the server and their status.
 
 What the developer changes here by hand reaches you through `get_changes`, and their selection
 through `get_object` with no arguments.

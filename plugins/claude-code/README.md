@@ -17,6 +17,8 @@ Slash commands, from the server's MCP prompts:
 | Command                          | What it does                                             |
 | -------------------------------- | -------------------------------------------------------- |
 | `/mcp__depthview__pair`          | Pair with the inspector and summarise the scene          |
+| `/mcp__depthview__build-site <brief>` | Build a finished 3D page from nothing, reviewed until clean |
+| `/mcp__depthview__second-opinion` | A fresh agent judges the page from its pictures alone |
 | `/mcp__depthview__tune <goal>`   | Change the live scene towards a goal, checking each step |
 | `/mcp__depthview__apply`         | Write every inspector change into the source             |
 | `/mcp__depthview__performance`   | Measure the scene and name the biggest costs             |

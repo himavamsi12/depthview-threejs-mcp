@@ -17,12 +17,33 @@ again.** A first draft always has faults that only show in the picture.
    against stone. One material everywhere is what makes a scene look like a render test.
 3. **The palette.** One background colour (dark or light, never mid grey), one warm or cool
    accent, the text colour. Write them as CSS variables and use the same values in the scene.
+   **Lock it:** neutrals for everything structural (set, supports, type), the accent only on
+   what the eye should go to (the subject's key part, the active item, a light). An accent
+   that is everywhere points at nothing.
 4. **The journey.** Three to five stops, one per page section, each showing something the
    last did not: the whole, a detail close up, the back or the light through it, the top, the
    whole again with the call to action. One line of copy per stop.
 
 Say these four to the user in a few lines and go. Do not ask them to choose unless they have
 said they care.
+
+## The two rules under everything
+
+**One source of truth for every number.** A value that both the scene and the page show
+(a depth, a progress, a price, a station) is computed by **one function**, and both read it.
+In the reference dive site the depth gauge and the camera each mapped the scroll to a
+station on their own; with the section headed "3,800 m" on screen the gauge read 3,424 m, in
+the wrong zone's colour. Write `stateAt(scroll)` once, returning everything (camera key,
+depth, zone, palette), and let the scene, the readouts and the CSS all take it from there.
+Put the station positions where the sections really are: a section is "reached" when it is in
+the middle of the screen.
+
+**The scene is a function of time and scroll, nothing else.** Every position comes from
+`f(elapsed, scroll)`, never from adding a little each frame to what was there (`x += speed`).
+Then any moment can be drawn again exactly: a screenshot is evidence, a before and an after
+show the same instant, and a tab that slept does not come back with everything displaced.
+Damping (`damp(current, target, lambda, dt)`) is the one accumulation that is fine, because
+it converges on the same place. To hold a moment for a picture: `set_time { action: "pause" }`.
 
 ## 1. The files
 
@@ -261,7 +282,10 @@ copy, a default typeface, a scroll that changes nothing.
 3. `review_site { phone: true }`.
 4. `audit_visuals { scroll: [0, 25, 50, 75, 100] }`, `audit_camera_motion`,
    `get_performance`. Draw calls for a product page: under 60.
-5. Show the user the pictures. Tell them what they can now set by hand in the extension:
+5. `audit_motion`: something alive at rest, nothing snapping, nothing animating out of view.
+6. For taste, a second pair of eyes: the `second-opinion` prompt hands the pictures to a fresh
+   agent that has not seen your code and so is not anchored on what you meant to build.
+7. Show the user the pictures. Tell them what they can now set by hand in the extension:
    the view of each section (Camera views) and the flow between them.
 
 `get_realism` scoring 95 means the render settings are in order. It does not mean the page

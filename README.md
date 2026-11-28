@@ -51,8 +51,6 @@ The same audit also found a colour texture not marked sRGB, and that was fixed t
 
 ## Effects by name
 
-*Arrives with `depthview-mcp` 0.6.0. npm has 0.5.1 today.*
-
 Ask the agent for "a portal", "a chrome blob", "make it burn away". Fifteen ready shader
 effects are added to the live page in one call each, tuned by their uniforms, then written
 out as a React Three Fiber component or a three.js module. Every one was compiled and looked
@@ -74,7 +72,7 @@ for to the effect to start from, and gives the patch for putting a look on their
 
 ## A drawn look instead of a lit one
 
-*Arrives with 0.6.0.* One post pass turns a realistic scene into a stylised one: pixels with
+One post pass turns a realistic scene into a stylised one: pixels with
 an ordered dither, or flat bands with an ink line. It snaps brightness and keeps hue, so the
 scene's own colours become the palette.
 
@@ -84,7 +82,7 @@ scene's own colours become the palette.
 
 ## Is it finished? A score, not an opinion
 
-*Arrives with 0.6.0.* `scripts/score-site.mjs <url>` runs the tools on a page and checks
+`scripts/score-site.mjs <url>` runs the tools on a page and checks
 eight gates. The two reference sites built with the skill, and three pages that should fail:
 
 ```text

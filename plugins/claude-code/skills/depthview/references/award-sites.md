@@ -50,6 +50,37 @@ product scene carried through the whole scroll, liquid and organic shader motion
 grade. The lesson is in the draw-call count: a scene that looks rich is a handful of merged
 meshes with baked textures and custom shaders.
 
+## What they are made of, measured
+
+Read from the live sites with these tools on 28 November 2026 (first screen, 1440 × 900,
+headless Chrome). One frame each.
+
+| Site            | three.js | Renderer | Draw calls | Triangles | Passes | Meshes | Lights | Lens (fov) | Largest texture | Texture memory |
+| --------------- | -------- | -------- | ---------- | --------- | ------ | ------ | ------ | ---------- | --------------- | -------------- |
+| organimo.com    | r151     | WebGL    | 15         | 131,000   | 8      | 7      | 0      | 34.7°      | 2048²           | 66 MB          |
+| lusion.co       | r158     | WebGL    | 38         | 35,000    | 36     | 51     | 0      | 19.6°      | 1440 × 900      | 6 MB           |
+| igloo.inc       | r165     | WebGL    | 49         | 105,000   | 21     | 23     | 0      | 30°        | 2048²           | 31 MB          |
+| bruno-simon.com | r187     | WebGPU   | 255        | 446,000   | 17     | 509    | 1      | 25°        | 316 × 500       | 0.5 MB         |
+
+What the numbers say:
+
+- **No lights.** Three of the four have not one light in the scene. The lighting is baked into
+  textures or written into the shaders. Real-time lights are what a first draft uses.
+- **A handful of meshes.** 7, 23 and 51 on the three product and studio sites. The fourth is
+  an open world you drive through, and still stays at 255 draw calls.
+- **A long lens.** Every one is between 19° and 35°. Nobody ships the 50° or 75° of a
+  tutorial.
+- **Textures stop at 2048.** Nobody ships 4096.
+- **Many passes, few draws.** The work is in the image pipeline (8 to 36 passes a frame),
+  not in the object count.
+- **Custom materials throughout.** 48 to 85 shader programs for a few dozen meshes: nearly
+  every surface has its own.
+- **Pinned versions.** r151 to r187: a site ships on the version it was built with. Check
+  what the project has (`three_docs`) before using a feature.
+
+Not every award site is three.js: activetheory.net runs on the studio's own engine, and these
+tools find no scene on it.
+
 ## The pipeline, step by step
 
 | Step             | What they do                                                                                                                | In this project                                                      |

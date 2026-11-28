@@ -71,20 +71,22 @@ per session, **before** writing three.js code or tuning: they hold the numbers, 
 operations and the traps. They are in `references/` next to this file; if you cannot read
 files there, call `get_guide { topic }`, which returns the same text.
 
-| Topic          | Read it when                                                                                                                                    |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `site-build`   | Building a page from nothing: the order of work, the numbers for each step, and the faults every first draft has                                |
-| `modeling`     | There is no model file: lathe profiles, bevelled extrusions, cut detail, natural shapes, labels drawn on a canvas                               |
-| `threejs`      | Before the first line of three.js: what was renamed or removed, defaults, units, the set-up that is right in r187                               |
-| `award-sites`  | Planning a 3D site or asked for "something like igloo.inc / organimo": how those are really built, the pipeline, what makes them feel expensive |
-| `rendering`    | Colour management, tone mapping, materials, environment lighting, shadows, post-processing order, anti-aliasing                                 |
-| `shaders`      | Writing or patching GLSL: ShaderMaterial, onBeforeCompile anchors, noise, fresnel, dissolve, debugging                                          |
-| `particles`    | Dust, snow, sparks, swarms: which technique for which count, GPGPU, soft particles                                                              |
-| `volumetrics`  | Clouds, smoke, fog, light shafts: sprite stacks, ray marching, what makes it fast enough                                                        |
-| `performance`  | Budgets, draw calls, compression, adaptive quality, loading without hitches                                                                     |
-| `r3f`          | React Three Fiber and drei: the rules, the patterns, what must never be in a component                                                          |
-| `visual-qa`    | Something looks wrong, or the site must be tested: every bug, its cause, how to confirm, the fix                                                |
-| `extension-ui` | The developer asks where something is in the extension, or you need to tell them what to click: every panel, tab, switch and shortcut           |
+| Topic              | Read it when                                                                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site-build`       | Building a page from nothing: the order of work, the numbers for each step, and the faults every first draft has                                |
+| `modeling`         | There is no model file: lathe profiles, bevelled extrusions, cut detail, natural shapes, labels drawn on a canvas                               |
+| `threejs`          | Before the first line of three.js: what was renamed or removed, defaults, units, the set-up that is right in r187                               |
+| `award-sites`      | Planning a 3D site or asked for "something like igloo.inc / organimo": how those are really built, the pipeline, what makes them feel expensive |
+| `rendering`        | Colour management, tone mapping, materials, environment lighting, shadows, post-processing order, anti-aliasing                                 |
+| `effects-cookbook` | Asked for an effect by name: which ready effect to start from, patches for a model, GLSL building blocks, drei components                       |
+| `shaders`          | Writing or patching GLSL: ShaderMaterial, onBeforeCompile anchors, noise, fresnel, dissolve, debugging                                          |
+| `particles`        | Dust, snow, sparks, swarms: which technique for which count, GPGPU, soft particles                                                              |
+| `volumetrics`      | Clouds, smoke, fog, light shafts: sprite stacks, ray marching, what makes it fast enough                                                        |
+| `performance`      | Budgets, draw calls, compression, adaptive quality, loading without hitches                                                                     |
+| `r3f`              | React Three Fiber and drei: the rules, the patterns, what must never be in a component                                                          |
+| `troubleshooting`  | Something does not work: nothing on screen, a model or texture wrong, slow, crashes, resize, shaders, R3F, WebGPU, the build                    |
+| `visual-qa`        | Something looks wrong, or the site must be tested: every bug, its cause, how to confirm, the fix                                                |
+| `extension-ui`     | The developer asks where something is in the extension, or you need to tell them what to click: every panel, tab, switch and shortcut           |
 
 ## 1. Connect
 
@@ -141,12 +143,12 @@ guess the names of panels and buttons.
 
 | `get_status` says | Do this |
 
-| `get_inspector_state`                  | What the developer sees and has switched in the inspector                                                                                                                                 |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `paired: false`                        | Give the developer the `pairingCode` and say: open your site in Chrome, click the Depthview icon, and type the code under **AI agent & code sync** in the side panel. Then stop and wait. |
-| `paired: true`, `inspectorOpen: false` | Ask them to click the Depthview icon on their page and keep that tab in front.                                                                                                            |
-| `sceneAvailable: false`                | The page has no readable three.js scene (not loaded yet, or it uses the WebGPU renderer). Say so. Do not guess values.                                                                    |
-| `sourceLocations: false`               | Live tuning works. Exact source edits do not: you will find the code yourself (see section 4). Suggest adding `depthview-r3f-bridge` once, do not insist.                                 |
+| `get_inspector_state`                  | What the developer sees and has switched in the inspector                                                                                                                                                                                                       |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `paired: false`                        | Give the developer the `pairingCode` and say: open your site in Chrome, click the Depthview icon, then **Connect AI agent** at the top right, and type the code. A browser that paired before reconnects by itself, so this is needed once. Then stop and wait. |
+| `paired: true`, `inspectorOpen: false` | Ask them to click the Depthview icon on their page and keep that tab in front.                                                                                                                                                                                  |
+| `sceneAvailable: false`                | The page has no readable three.js scene (not loaded yet, or it uses the WebGPU renderer). Say so. Do not guess values.                                                                                                                                          |
+| `sourceLocations: false`               | Live tuning works. Exact source edits do not: you will find the code yourself (see section 4). Suggest adding `depthview-r3f-bridge` once, do not insist.                                                                                                       |
 
 The pairing code is used once. If pairing fails, call `get_status` again for the new code.
 If the `depthview` tools are missing, the project is not set up: tell the developer to run
@@ -235,6 +237,22 @@ handler). A constant in JSX is then only its starting value, and `set_value` is 
 the next frame. Change the code that drives it instead, and say so to the developer.
 
 ## Finding what is wrong
+
+**Start with `diagnose`.** One call checks the page and its canvas, whether three.js and a
+scene are there, errors and shaders that failed to compile, the drawn frame, the frame cost,
+GPU memory, the lights and the design, and returns findings worst first, each with its fix.
+When there is no scene at all it says why (no canvas, a canvas of no size, three.js not
+loaded, a renderer that never draws). The `troubleshooting` guide has the cause behind every
+symptom, from a black screen to a build that breaks in production.
+
+**WebGPU.** A scene drawn by three.js's `WebGPURenderer` is read, measured and reviewed like
+any other, and its values can be changed (`get_status` says `renderer: "webgpu"`). The
+realism look, the effects and the shader tools refuse on it, because they draw with WebGL
+code: make those changes in the source with node materials, TSL and `RenderPipeline`
+(`three_docs { manual: "webgpurenderer" }`). In the extension such a page is not shown in
+the 3D view: work on it through the preview.
+
+The table below is for looking closer at one thing.
 
 Start a "why is it slow / ugly / broken" task with the tool that measures it, not with a guess.
 
@@ -574,14 +592,21 @@ dissolve or reveal, colour by height.
 `add_effect` puts an effect into the live scene, built from the site's own three.js and sized
 to the scene. `list_effects` gives every preset and every uniform with its range.
 
-| Kind        | Presets                                                                   | What it is                                                                                                                                                                                                              |
-| ----------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `particles` | `dust`, `snow`, `embers`, `fireflies`, `rain`, `stars`, `galaxy`, `swarm` | Camera-facing sprites drifting through a box, wrapping round. No simulation: cheap, and deterministic for screenshots                                                                                                   |
-| `smoke`     | `smoke`, `steam`, `ground-mist`, `fire`                                   | Rising puffs shaped by noise, growing and fading over their life                                                                                                                                                        |
-| `clouds`    | `cumulus`, `overcast`, `wisps`, `sunset`                                  | A ray-marched volume in a box, lit from a direction                                                                                                                                                                     |
-| `fog`       | `ground-fog`, `haze`                                                      | The same volume, thin and low                                                                                                                                                                                           |
-| `shader`    | `water`, `aurora`, `hologram`, `shield`, `light-shaft`, `backdrop`        | Ready-made shader objects: a rippling reflective surface; a curtain of light; glowing spheres to scale around an object; a cone of light (its point at the lamp); a drifting gradient with grain behind the whole scene |
-| `custom`    |                                                                           | Your own vertex and fragment GLSL on a `plane`, `box`, `sphere`, `sprites` or full-`screen` triangle                                                                                                                    |
+| Kind        | Presets                                                                                          | What it is                                                                                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `particles` | `dust`, `snow`, `embers`, `fireflies`, `rain`, `stars`, `galaxy`, `swarm`                        | Camera-facing sprites drifting through a box, wrapping round. No simulation: cheap, and deterministic for screenshots                                                                                                   |
+| `smoke`     | `smoke`, `steam`, `ground-mist`, `fire`                                                          | Rising puffs shaped by noise, growing and fading over their life                                                                                                                                                        |
+| `clouds`    | `cumulus`, `overcast`, `wisps`, `sunset`                                                         | A ray-marched volume in a box, lit from a direction                                                                                                                                                                     |
+| `fog`       | `ground-fog`, `haze`                                                                             | The same volume, thin and low                                                                                                                                                                                           |
+| `shader`    | `water`, `aurora`, `hologram`, `shield`, `light-shaft`, `backdrop`, and the creative shelf below | Ready-made shader objects: a rippling reflective surface; a curtain of light; glowing spheres to scale around an object; a cone of light (its point at the lamp); a drifting gradient with grain behind the whole scene |
+| `custom`    |                                                                                                  | Your own vertex and fragment GLSL on a `plane`, `box`, `sphere`, `sprites` or full-`screen` triangle                                                                                                                    |
+
+**The creative shelf** (kind `shader`): `liquid-metal` (a chrome blob), `metaballs`,
+`gradient-mesh` (a four-colour flowing background), `portal`, `dissolve`, `flame`, `caustics`,
+`iridescent`, `star`, `nebula`, `grid`, `ring-pulse`, `toon`, `electric`, `point-wave`. When
+the developer asks for an effect by name, read the `effects-cookbook` guide first: it maps
+the request to the effect to start from, gives the patch for putting a look on their own
+model, the GLSL building blocks, and the drei components that already do it.
 
 `swarm` is thousands of sprites that flow between a sphere, a ring and a box: drive its
 `uShape` (0 to 3) from scroll or time in the source for a shape-forming particle transition.
@@ -822,6 +847,8 @@ is no file), and change only that value. The rules below apply the same way.
 | `get_effect_code`       | The effect as an R3F component or three.js module                |
 | `audit_visuals`         | Find visual bugs from the set-up and the pixels of a frame       |
 | `audit_camera_motion`   | Judge the scroll-driven camera: jumps, reversals, pacing, roll   |
+| `diagnose`              | What is wrong with the page, in one call, worst first            |
+| `audit_motion`          | Every object: alive at rest, no snaps, no jumps on scroll        |
 | `review_site`           | Design review: a picture of every scroll stop and its faults     |
 | `three_docs`            | three.js docs for the installed version; manual pages            |
 | `get_guide`             | The reference guides, when the files cannot be read              |

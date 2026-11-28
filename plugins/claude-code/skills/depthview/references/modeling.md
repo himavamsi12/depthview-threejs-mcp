@@ -190,6 +190,13 @@ function labelTexture() {
 - Name every mesh. Under 60 draw calls for a product: merge what shares a material and never
   moves apart (`BufferGeometryUtils.mergeGeometries`).
 
+## Models and textures the developer brings
+
+`import_asset` only brings in CC0 files and says so. Anything else (a purchased model, a scan,
+a font, a photo) needs a licence that allows use on a public site: ask where it came from
+before building on it, and keep a `CREDITS.md` beside the assets with source, author and
+licence for each. Never copy a model, texture or shader out of another live site.
+
 ## When to stop modelling and ask for a file
 
 A recognisable real product (a specific shoe, phone, car), anything organic, anything with

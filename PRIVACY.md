@@ -1,6 +1,6 @@
 # Depthview privacy policy
 
-_Last updated: 25 November 2026_
+_Last updated: 28 November 2026_
 
 Depthview is a Chrome extension for inspecting the 3D scene of a web page. This policy covers
 the extension and its local helper server (`depthview-mcp`).
@@ -17,9 +17,19 @@ In `chrome.storage.local`, on your computer only:
 
 - camera animation keys you save for a page (keyed by the page address);
 - your own Anthropic API key, only if you choose to enter one (not needed: the assistant works
-  without it).
+  without it);
+- a random install ID, made the first time you use the assistant. It identifies the install,
+  not you, and is used only to count the free assistant questions;
+- the pairing with the local helper server (its port and a token), only if you pair, so that
+  you type the pairing code once.
 
-Remove them by removing the extension, or for the key, by clearing it in the assistant.
+Remove them by removing the extension. The key can also be cleared in the assistant, and the
+pairing is forgotten when you disconnect the AI agent in Depthview.
+
+By the local helper server, in `~/.depthview/trusted.json` on your computer only (readable by
+your user account alone): a SHA-256 hash of each pairing token it has issued. The tokens
+themselves are not kept. Disconnecting in Depthview removes the entry; deleting the file
+forgets every pairing.
 
 ## When data leaves your computer
 
@@ -30,13 +40,14 @@ Only in these cases, and only after you act:
    shader code of the selected object, and any image you attach yourself. The page's own
    textures and 3D models are never sent. By default it goes to Depthview's assistant service
    (`depthview-ai-proxy.depthview.workers.dev`, run on Cloudflare), which passes it to Anthropic
-   to answer and keeps nothing; Cloudflare may log the request's IP address for rate limiting and
-   abuse protection. If you enter your own Anthropic API key, questions go straight to Anthropic
+   to answer and keeps nothing of your question. The install ID is sent with it. The service
+   keeps one number, keyed by the install ID or the IP address: how many free questions it has
+   answered. Cloudflare may log the request's IP address for rate limiting and abuse protection. If you enter your own Anthropic API key, questions go straight to Anthropic
    (`api.anthropic.com`) instead. Anthropic handles them under
    [its privacy policy](https://www.anthropic.com/legal/privacy).
 2. **Local helper server (optional).** If you pair the extension with `depthview-mcp` by typing
    its pairing code, the extension talks to it over a WebSocket on `127.0.0.1`, which never leaves
-   your computer. That server reads and writes files only inside the project folder you start it
+   your computer. The pairing token is sent only to that server. That server reads and writes files only inside the project folder you start it
    in, and makes no network requests.
 
 Depthview never sells data, never uses it for advertising, and never transfers it for any

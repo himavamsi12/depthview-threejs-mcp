@@ -57,8 +57,12 @@ like igloo.inc"), read the `site-build` guide first and follow it. In short:
 
 A first draft always has faults that only the picture shows. Never present one unreviewed.
 `get_realism` at 95 says the render settings are in order, not that the page looks good: a
-cube on a grey floor scores 97. `create_scene` writes a scaffold of placeholder blocks: a
-start for tuning, not a page.
+cube on a grey floor scores 97.
+
+`create_site` writes the finished reference page of this method into the project (a product on
+a plinth, five scroll stops, typography, phone layout): when the project has no 3D page yet,
+start from it and change the subject, copy, palette and camera keys into the brief.
+`create_scene` writes a scaffold of placeholder blocks: a start for tuning, not a page.
 
 ## Read the guide for the area before you write code
 
@@ -803,6 +807,7 @@ is no file), and change only that value. The rules below apply the same way.
 | `compare_to_reference`  | Differences from a reference picture, with a fix for each        |
 | `find_assets`           | Search free CC0 models, textures and lighting panoramas          |
 | `import_asset`          | Download one into the project, with the code that loads it       |
+| `create_site`           | Write a finished reference page into the project                 |
 | `create_scene`          | Write a working starter scene into the project                   |
 | `save_look`             | Write the look into the project as depthview-look.json           |
 | `get_site_controls`     | Controls the site declares with depthviewControls                |

@@ -4,6 +4,15 @@ Read this before telling the developer where to click, and when a tool result lo
 no reason in the scene. `get_inspector_state` reports the current state of everything below.
 Use the names here exactly: they are the labels on screen.
 
+## What shows by default
+
+The side panel opens on **Inspect** alone: Camera views (the view of each section and the flow
+between them), the scene tree, properties, changes and the AI agent pairing. **More tools**,
+at the right end of the tab bar, shows the Realism, Perf, Resources, Animate and Learn tabs;
+**Less** hides them again. When you use a realism tool the Realism tab opens by itself so the
+developer can watch. Tell the developer to press **More tools** before naming one of those
+tabs.
+
 ## Opening and closing
 
 - Click the Depthview icon in Chrome's toolbar to open the inspector on the current tab. Click

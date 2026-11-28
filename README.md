@@ -1,4 +1,4 @@
-# Depthview for Claude Code
+# Depthview: the three.js MCP for Claude Code
 
 **Website: [depthview-website.vercel.app](https://depthview-website.vercel.app/)**
 

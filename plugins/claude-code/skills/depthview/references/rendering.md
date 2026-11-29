@@ -61,6 +61,9 @@ ten times the triangles.
 
 ## Light
 
+The `lighting` guide turns this section into a procedure: the rig by material, every
+position as a ratio of the scene's radius, exposure read from the frame.
+
 **Image-based lighting is most of realism.** `scene.environment` with a prefiltered HDR (drei
 `<Environment>`, or `PMREMGenerator`). Metal and gloss show the environment, so _what is in
 the HDRI is what the product looks like_: a studio HDRI with soft boxes gives long clean
@@ -128,6 +131,9 @@ One `RenderPass`. Never two composers. Every pass at the drawing-buffer size:
 composer left at CSS-pixel size on a 2× screen is the usual cause of a pixelated site.
 
 ## Anti-aliasing
+
+The short table. The `antialiasing` guide tells the eight kinds of edge fault apart and has
+the fix and the proof for each.
 
 | Situation                                    | Use                                                                          |
 | -------------------------------------------- | ---------------------------------------------------------------------------- |

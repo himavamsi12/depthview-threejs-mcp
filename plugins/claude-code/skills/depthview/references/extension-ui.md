@@ -7,7 +7,10 @@ Use the names here exactly: they are the labels on screen.
 ## What shows by default
 
 The side panel opens on **Inspect** alone: Camera views (the view of each section and the flow
-between them), the scene tree, properties, changes and the AI agent pairing. **More tools**,
+between them) and the scene tree. **Properties** appears when an object is selected,
+**Changes** once something has been changed (Undo, Reset changes, Copy for AI, Apply to
+code). Scene info, Copy as R3F, Save / Load edits and "Keep changes on the page after exit"
+show only with **More tools**. **More tools**,
 at the right end of the tab bar, shows the Realism, Perf, Resources, Animate and Learn tabs;
 **Less** hides them again. When you use a realism tool the Realism tab opens by itself so the
 developer can watch. Tell the developer to press **More tools** before naming one of those
@@ -29,9 +32,10 @@ tabs.
 
 | Part         | What is in it                                                                       |
 | ------------ | ----------------------------------------------------------------------------------- |
-| Top          | The mode switch (layer view / scene view), **Live preview**, **Exit**               |
-| Left toolbar | The pointer tools (below)                                                           |
-| Centre       | The view: the page as layers, or the 3D scene                                       |
+| Top          | The mode switch, **Connect AI agent**, **Exit**, the live-site button, **Play**     |
+| Left toolbar | The pointer tools, and under a divider the lit **Studio** button (the node panel)   |
+| Centre       | The view: the page as layers, or the 3D scene. **Studio** opens to its left         |
+| In the view  | **Controls** box (top right), **Live site** small view (bottom left, after Play)    |
 | Side panel   | Tabs: **Inspect**, **Realism**, **Perf**, **Resources**, **Animate**, **Learn**     |
 | Bottom bar   | The scroll timeline, **Record scroll**, the **View** switches, view angles and zoom |
 
@@ -46,6 +50,7 @@ tabs.
 | Fly                    | Hold `W` `A` `S` `D`, `Q` / `E`, drag to look (scene view only) |
 | Select the site camera | Selects the camera the site renders with                        |
 | Select the next light  | Steps through the scene's lights                                |
+| **Studio** (lit, last) | Opens and closes the node panel beside the view (scene view)    |
 
 ### Bottom bar
 
@@ -70,8 +75,97 @@ tabs.
 
 ### Top
 
-- **Live preview**: hides the inspector and shows the real page through the site's own camera,
-  HTML included. `Esc` comes back. This is what `take_screenshot view:"site"` captures.
+- **Play** (the coloured button, far right): scrolls the page from top to bottom while the
+  view stays on the director camera, at a fixed spot that frames the scene and the site
+  camera's travel. It turns **Follow camera** off, hides light helpers and the recorded path
+  while it runs, and opens the **Live site** small view. Press again, `Esc`, or drag the
+  Scroll slider to stop. `get_inspector_state` reports `playing`.
+- The live-site button (the expand icon left of Play): hides the inspector and shows the
+  real page through the site's own camera, HTML included. `Esc` comes back. This is what
+  `take_screenshot view:"site"` captures.
+
+### In the view
+
+- **Live site** (bottom left, after Play): the site through its own camera with its whole
+  pipeline, beside the director view. The 3D canvas only: page HTML is not in it. Its buttons:
+  play / stop, full screen (the live-site view above), close. While it is open one frame in
+  three is drawn for it. `get_inspector_state`: `liveSiteViewOpen`.
+- **Controls** (top right): a small box in the manner of a three.js GUI. **Lights**: every
+  light with on / off, colour and intensity. **Scene**: exposure, background colour,
+  environment intensity and fog, each only where the site uses it. Then one folder per group
+  the site declared with `depthviewControls`. The `×` hides it; a **Controls** button brings
+  it back. Its edits are ordinary value changes (`get_changes` lists them; scene values have
+  the paths `scene.exposure`, `scene.background`, `scene.environmentIntensity`,
+  `scene.fogColor`, `scene.fogNear`, `scene.fogFar`, `scene.fogDensity`). It covers the top
+  right of the view: drags and wheel there do not reach the scene.
+  `get_inspector_state`: `controlsBoxOpen`.
+
+## Studio: the node panel
+
+Opened with the lit **Studio** button at the bottom of the left toolbar (scene view only). It
+sits to the left of the 3D view; **dragging its right edge** makes it wider or narrower
+(double-click the edge to put it back). The extension itself makes no models: it tunes the
+ones in the developer's code, and hands the making of new ones to you. While Studio is open
+the side panel is hidden: to send the developer to Camera views, the scene tree or
+Properties, tell them to close Studio first.
+
+Nodes are cards joined by wires on a canvas, in three columns read left to right. The wheel (two fingers on a trackpad) slides the canvas, a pinch or Ctrl + wheel zooms about the pointer, a drag on the empty canvas slides it too, a drag on a node's title moves
+the node, and the **− % +** buttons at the bottom left zoom (the percent fits every node in view). The arrow at the right of a node's title **closes it to one line** that says what it
+is set to, and the nodes under it move up; Colour, Shadows, Lens and Edges start closed. A
+node that differs from what the site has shows a **green dot** and a **reset** in its title.
+In the header: **Undo** (the last change), **Close all / Open all**, **Tidy** (nodes back in
+their columns) and the close button.
+
+| Column           | Node            | What the developer sets                                                                                                                                                                                                                                                | Reaches you as                                                                              |
+| ---------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1 Describe       | **Target**      | **scene**, **model** (a top-level object of the scene: picking one selects it) or **section** (picking one scrolls the page to it; **Find the page’s sections** scrolls once to list them, and says so when none)                                                      | `studio.target`; a model is also `selected`                                                 |
+|                  | **Idea**        | A line of what should change, or of what to create                                                                                                                                                                                                                     | `studio.idea`                                                                               |
+|                  | **Reference**   | A picture: the look they want, or the thing to create (drop or click). Shows the match in percent; **Match a step** closes the biggest difference                                                                                                                      | `studio.reference`; `compare_to_reference` with no `file`; the picture with `picture: true` |
+| 2 Shape the look | **Recipes**     | Product shot, Glass & chrome, Soft daylight, Golden hour, Night glow, Clean & flat: each sets Environment, Colour, Shadows and Lens together, as one undo step                                                                                                         | The look: `get_realism`                                                                     |
+|                  | **Environment** | World preset (site, studio, softbox, sunset, overcast, night), **Strength**, **Turn**, world as backdrop                                                                                                                                                               | The look's `world`                                                                          |
+|                  | **Colour**      | Tone mapping (site, neutral, agx, aces), **Exposure**                                                                                                                                                                                                                  | The look's `color`                                                                          |
+|                  | **Shadows**     | site / on / off, **Softness**, **Detail** (1024, 2048, 4096)                                                                                                                                                                                                           | The look's `shadows`                                                                        |
+|                  | **Lens**        | Smooth edges, Contact shade and its amount, Bloom with strength and threshold, Depth of field with focus and blur, **Vignette**, **Grain**. Greyed out without the dev bridge                                                                                          | The look's `effects`                                                                        |
+|                  | **Surface**     | For the target model, on every mesh of it: a preset, **Colour**, **Roughness**, **Metal**, **Clear coat**, **See-through**, **Reflects**, a **Finish** (brushed, rings, hammered, knurl) with depth and density; then the model's **Size** and **Height** in the scene | The look's `materials` and `models`                                                         |
+|                  | **Edges**       | Round hard edges, with **Radius** and **Steps**                                                                                                                                                                                                                        | The look's `bevel`                                                                          |
+| 3 Get the result | **Realism**     | The score, **Auto fix**, the first issues by name, Sharp textures, Smoother on 1× screens, Correct texture colours, Step down on slow devices                                                                                                                          | `get_realism`                                                                               |
+|                  | **Build**       | **Build with the assistant** (the built-in assistant sets the nodes of column 2 itself, one undo), **Only ask for advice**                                                                                                                                             | The look                                                                                    |
+|                  | **Create**      | A new **model** or **section**, **Where** (free text, with chips for the models and sections that exist), **Send to my AI agent**. Uses the Idea and the Reference. Nothing is made in the extension                                                                   | `studio.mode: "create"`, `studio.create`, `studio.brief` (also copied to the clipboard)     |
+|                  | **Keep**        | **Copy code for my AI agent** (the tuned look as a file, the code that applies it and the steps), **Let my AI agent tune it instead** (the brief, `studio.mode: "tune"`), **Reset everything**                                                                         | A pasted message, or `studio.brief`                                                         |
+
+`studio.mode` is the task the developer sent last: `"create"` after **Send to my AI agent**
+in the Create node, `"tune"` otherwise.
+
+Working from it:
+
+0. **`studio.mode` is `"create"`**: the developer wants something new, made by you in their
+   source files. `brief` has the method. A model: `describe_scene` for the scale, then their
+   own file (`inspect_assets`), a real one (`find_assets`, with their choice) or one built in
+   code (the `modeling` guide), named, with materials that differ; then `adapt_model`,
+   a screenshot and `get_realism`. A section: `get_camera_views` and `review_site` first,
+   the page part from the `page-craft` guide, a camera key that shows something new, then
+   `review_site`, `audit_camera_motion` and the phone. `get_inspector_state { picture:
+true }` returns the picture they dropped, so that you see the shape or layout they mean
+   (`compare_to_reference` only measures its light and colour). Ask before removing
+   anything of theirs, and show a picture when it is in.
+1. `get_inspector_state`. When `studio.brief` is not null, the developer has set up a task
+   there: read `studio.target`, `studio.idea` and `studio.reference`, and treat `brief` as
+   the request.
+2. Target a **model**: `find_objects` for it, then `set_surface`, `adapt_model`. Target a
+   **section**: `set_scroll` to it and judge there. Target **scene**: the look as a whole.
+3. A reference is set: `compare_to_reference` (no `file`), apply its patches biggest first
+   with `set_look`, compare again, stop when `match` stops rising.
+4. When the developer pastes **Copy code for my AI agent**: do what it says, in its order. Save
+   the JSON as `src/depthview-look.json`, apply it with `DepthviewLook` or `applyLook`, give
+   the listed objects those exact names, make no model (that message is a tuned look, not a
+   create task), ask before removing their own
+   lighting code. Then `open_preview` and `take_screenshot view:"site"` to confirm it matches.
+5. Everything the nodes change is the look, so the developer sees your `set_look` and
+   `set_surface` calls move the same sliders. `save_look` when they say it is right.
+
+Environment, exposure and realism are one look for the whole page: a section target chooses
+where the developer is looking while tuning, not a separate setting per section. Lens
+effects (Smooth edges, Contact shade, Bloom) are greyed out without the dev bridge.
 
 ## Side panel tabs
 

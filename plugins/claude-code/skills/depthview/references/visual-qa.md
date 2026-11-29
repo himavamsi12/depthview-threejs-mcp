@@ -40,6 +40,8 @@ render target (reflections, portals, `RenderTexture`): raise that target's size.
 
 ## Edges: jaggies, shimmer, crawling
 
+The `antialiasing` guide goes through each of these in depth, with the shader code.
+
 - `jagged-edges` with anti-aliasing off: `antialias: true` on the renderer.
 - `jagged-edges` with it on: the scene goes through a composer, where the canvas's MSAA does
   nothing. `multisampling: 4` on the composer (or `samples` on its render target), or SMAA.

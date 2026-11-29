@@ -8,6 +8,15 @@ in it is a mistake that was made and measured there.
 The rule over all of it: **you cannot see your own code. Open the preview, look, fix, look
 again.** A first draft always has faults that only show in the picture.
 
+Read `site-types` before this when the page is not a product page: a portfolio, a software
+landing page and a wheel-driven world are different builds, and that guide has each. When
+the brief is "like this site", the `reference-build` guide runs the whole job and sends you
+here for the scene. The `page-craft` guide has the page layer in full: type scale, smooth
+scroll, copy reveals, the loader.
+
+Read `creative-direction` first: it decides the idea and the signature moment this method
+then builds. After step 10, the `quality-loop` guide is the full list of gates.
+
 ## 0. Before any code: decide four things
 
 1. **The subject.** One object the page is about. Not "a 3D scene": a bottle, a watch, a

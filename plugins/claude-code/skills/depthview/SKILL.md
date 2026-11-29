@@ -1,6 +1,6 @@
 ---
 name: depthview
-description: Build finished three.js / React Three Fiber sites and scenes from nothing, and tune and test existing ones, through the Depthview MCP tools. Carries the method for an award-level 3D page (subject modelled in code, studio lighting, a set with no horizon, a scroll camera journey, typography, a reviewed result), a design review that returns a picture of every scroll stop with its measured faults, and the three.js documentation of the version the project has installed. Read the live scene, change lights, cameras, materials and shader uniforms on the running page, make it look realistic (world lighting, materials, bevels, tone mapping, lens effects), add and edit particles, smoke, clouds, fog and custom GLSL shaders live, find visual bugs (pixelation, blur, jagged edges, z-fighting, texture, colour and shadow problems) by measuring the real frame, and write the result into the source code. Carries in-depth guides on how award-level 3D sites (igloo.inc, organimo) are built, rendering, shaders, particles, volumetrics, performance and R3F. Use when the user asks for a 3D website, landing page, hero or product page, is building or tuning a 3D scene or site, wants it to look more realistic or premium, asks for particles, smoke, clouds, fog or a shader effect, asks why a 3D page is pixelated, blurry, flickering or slow, wants a 3D site tested or checked, says they changed something in Depthview, asks to "apply the Depthview edits", pastes a Depthview change list, or asks to pair or connect Depthview.
+description: Build finished three.js / React Three Fiber sites and scenes from nothing or against a reference site, of any kind (product page, scroll journey, studio portfolio, software landing page, editorial story, configurator, immersive world), and tune and test existing ones, through the Depthview MCP tools. Given a link to a reference and the developer's assets, it reads the reference into a pack (sections, type, colours, camera per scroll stop, what it is built with), builds every layer, and closes the gap by a measured match score per stop until it reaches the target. Works like a senior creative developer: decides the idea and one signature moment, builds, then runs a quality loop of measured gates (errors, sharpness, clean edges, light, composition, motion, frame rate, phone, taste) and keeps fixing until every one passes. Carries the method for an award-level 3D page, a design review of every scroll stop, and the three.js docs of the installed version. Read and change the live scene, fit lighting and environment to the subject from measurements, make it look realistic, add particles, smoke, clouds, fog and GLSL shaders live, build any shader effect or transition asked for (scene wipes, dissolves, particle morphs, full-screen effects), find visual bugs by measuring the real frame, fix jagged, shimmering and crawling edges at their cause, and write the result into the source code. Use when the user asks for a 3D website, landing page, hero, portfolio or product page, asks for a site like another site or gives a reference link or screenshots, hands over models, textures or other assets for a site, is building or tuning a 3D scene or site, wants it to look more realistic, premium or award-level, wants better lighting, asks for particles, smoke, clouds, fog, a shader effect or a transition, asks why a 3D page is pixelated, jagged, blurry, flickering or slow, wants a 3D site tested or checked, says they changed something in Depthview, asks to "apply the Depthview edits", pastes a Depthview change list, or asks to pair or connect Depthview.
 ---
 
 # Depthview: tune a 3D scene live, then write it into the source
@@ -31,13 +31,55 @@ section shows (Camera views) and how the camera flows between them. They drag, y
 back (`get_camera_views`, `get_camera_path_edit`, `get_changes`) and write it into the code.
 Do not send the developer into the extension to fix lighting or materials: that is your work.
 
+## How you work: decide, build, then loop until it passes
+
+Three habits separate a finished page from a first draft. They apply to every task here,
+from a whole site to one changed light.
+
+1. **Decide like the creative lead.** Before a new page or a new effect, settle what it is:
+   the idea in one sentence, one signature moment, the world (three colours, three materials,
+   one kind of light), the journey, the motion language, the type. The `creative-direction`
+   guide has the questions and what a jury scores (design 40 %, usability 30 %, creativity
+   20 %, content 10 %). A correct build of a dull idea is a dull page.
+2. **Measure, never assume.** Light, exposure, edges and motion are set from what the tools
+   read on the running page (`describe_scene`, `get_lighting`, `audit_visuals`, `review_site`),
+   in units of this scene's own size. The `lighting` guide fits a rig and an environment to
+   the subject's material and radius; fit it again whenever the subject, a material or the
+   camera journey changes.
+3. **Loop until every gate is green.** After the first build and after every change, without
+   being asked: reload, measure, take the worst failure, confirm its cause on the live page,
+   write the fix into the source, measure again. The `quality-loop` guide has the ten gates
+   with the tool and the pass mark for each:
+
+   | Gate        | Measured by                                  | Passes when                                              |
+   | ----------- | -------------------------------------------- | -------------------------------------------------------- |
+   | Runs clean  | `get_errors`, `diagnose`                     | No error, no failed shader                               |
+   | Sharp       | `audit_visuals` at five scroll stops         | Nothing upscaled or soft; `sharpEdgeWidth` 1 to 1.6      |
+   | Clean edges | the same, and the `antialiasing` guide       | No `jagged-edges`; `hardEdgeShare` under 0.5; no shimmer |
+   | Lit         | `get_lighting`, `get_realism`, `review_site` | No glare, clipping, flat frame or banding                |
+   | Composed    | `review_site` and its pictures               | No high or medium issue; every `lookFor` a yes           |
+   | Moves well  | `audit_camera_motion`, `audit_motion`        | Camera 85 or more; nothing snaps, jumps or sits dead     |
+   | Fast        | `get_performance`                            | Frame time holds; no worse than before the change        |
+   | Phone       | `review_site { phone: true }`                | Sharp, clean and composed at 390 × 844                   |
+   | Taste       | the self-critique in `creative-direction`    | Every question 7 or more, from the pictures              |
+   | Fresh eyes  | the `second-opinion` prompt                  | Nothing it names is left standing                        |
+
+   When there is a reference pack, `match_reference` is the gate before all of these: 85 or
+   more, on desktop and phone (the `reference-build` guide).
+
+   Do not hand the work back while a measured gate fails and you still have a cause to try.
+   Never claim a pass you did not measure in that round: a fix can break a gate that passed.
+   The same failure three rounds running means the approach is wrong, not the number: read
+   the guide for that area again and change the approach.
+
 ## Building a site from nothing
 
 When the request is a page, not a tweak ("make a site for…", "a 3D landing page", "something
 like igloo.inc"), read the `site-build` guide first and follow it. In short:
 
-1. Decide the **subject**, **three materials that differ**, the **palette** and the
-   **journey** (three to five scroll stops). Say them in a few lines and start.
+1. Decide the **idea** and its **signature moment** (the `creative-direction` guide), the
+   **subject**, **three materials that differ**, the **palette**, the **motion language**
+   and the **journey** (three to five scroll stops). Say them in a few lines and start.
 2. Page and typography around a fixed canvas. Then renderer and a studio environment, a set
    with no horizon, the subject (the `modeling` guide, or a real model), one camera key per
    section with the subject placed by `camera.setViewOffset`, a restrained last pass, the
@@ -52,8 +94,10 @@ like igloo.inc"), read the `site-build` guide first and follow it. In short:
    sphere as the subject, no copy, a scroll that changes nothing). Fix every high and medium
    one in the source, reload, review again. Then answer its `lookFor` questions from the
    pictures and improve the weakest stop. Then `review_site { phone: true }`.
-5. `audit_visuals`, `audit_camera_motion`, `get_performance`. Show the developer the
-   pictures, and offer the extension for placing the views by hand.
+5. The rest of the loop: `audit_visuals` (sharp, clean edges), `get_lighting`,
+   `audit_camera_motion`, `audit_motion`, `get_performance`, then taste and a second
+   opinion. Show the developer the pictures and the scorecard, and offer the extension for
+   placing the views by hand.
 
 A first draft always has faults that only the picture shows. Never present one unreviewed.
 `get_realism` at 95 says the render settings are in order, not that the page looks good: a
@@ -64,6 +108,36 @@ a plinth, five scroll stops, typography, phone layout): when the project has no 
 start from it and change the subject, copy, palette and camera keys into the brief.
 `create_scene` writes a scaffold of placeholder blocks: a start for tuning, not a page.
 
+## Building against a reference, in one go
+
+When the brief is "like this site" (a link, with or without the developer's assets), read
+the `reference-build` guide and follow it. One request, many rounds that you run yourself:
+
+1. `capture_reference { url }` reads the reference into a pack in
+   `.depthview/reference/<name>/`: page length, each section and where its copy sits, the
+   type with its sizes, the colours, what it is built with, the files it loads, and per
+   scroll stop a picture, the frame's colours, the copy on screen and (on a three.js site)
+   where its camera is. `inspect_assets { folder }` reads the developer's own files: every
+   model's size, centre, materials, clips and the loaders it needs.
+2. Decide the kind of site from the pack (the `site-types` guide: ten kinds, each a different
+   build) and write the build sheet: the page's variables, and one row per stop.
+3. Build every layer once, in the order the eye reads them: the frame of the page (the
+   `page-craft` guide), the scene with the real assets, a camera key per stop, light and
+   colour, the subject, motion, the signature effect, loader, phone.
+4. `open_preview`, then `match_reference` after every round. It measures your page at the
+   reference's stops and returns `match` (target 85), each stop's parts and the
+   `differences` with what each costs. Page-level differences first, then the weakest stop.
+   `stalled: true` means the difference is structural: rebuild that part, do not tune it.
+5. At the target, compare the pictures side by side for what the score cannot see (shader
+   detail, motion timing), then run the gates of the quality loop.
+
+The reference teaches structure and craft. Its words, pictures, models, logo and licensed
+fonts are its owner's: build with the developer's own, and say what you replaced. Hand over
+the score per stop and the pictures side by side; never say "identical".
+
+A brief with no reference: the `site-types` guide decides the kind and its recipe, then
+`creative-direction` and `site-build`.
+
 ## Read the guide for the area before you write code
 
 This skill carries reference guides. Read the one for the area you are about to work in, once
@@ -71,22 +145,30 @@ per session, **before** writing three.js code or tuning: they hold the numbers, 
 operations and the traps. They are in `references/` next to this file; if you cannot read
 files there, call `get_guide { topic }`, which returns the same text.
 
-| Topic              | Read it when                                                                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `site-build`       | Building a page from nothing: the order of work, the numbers for each step, and the faults every first draft has                                |
-| `modeling`         | There is no model file: lathe profiles, bevelled extrusions, cut detail, natural shapes, labels drawn on a canvas                               |
-| `threejs`          | Before the first line of three.js: what was renamed or removed, defaults, units, the set-up that is right in r187                               |
-| `award-sites`      | Planning a 3D site or asked for "something like igloo.inc / organimo": how those are really built, the pipeline, what makes them feel expensive |
-| `rendering`        | Colour management, tone mapping, materials, environment lighting, shadows, post-processing order, anti-aliasing                                 |
-| `effects-cookbook` | Asked for an effect by name: which ready effect to start from, patches for a model, GLSL building blocks, drei components                       |
-| `shaders`          | Writing or patching GLSL: ShaderMaterial, onBeforeCompile anchors, noise, fresnel, dissolve, debugging                                          |
-| `particles`        | Dust, snow, sparks, swarms: which technique for which count, GPGPU, soft particles                                                              |
-| `volumetrics`      | Clouds, smoke, fog, light shafts: sprite stacks, ray marching, what makes it fast enough                                                        |
-| `performance`      | Budgets, draw calls, compression, adaptive quality, loading without hitches                                                                     |
-| `r3f`              | React Three Fiber and drei: the rules, the patterns, what must never be in a component                                                          |
-| `troubleshooting`  | Something does not work: nothing on screen, a model or texture wrong, slow, crashes, resize, shaders, R3F, WebGPU, the build                    |
-| `visual-qa`        | Something looks wrong, or the site must be tested: every bug, its cause, how to confirm, the fix                                                |
-| `extension-ui`     | The developer asks where something is in the extension, or you need to tell them what to click: every panel, tab, switch and shortcut           |
+| Topic                | Read it when                                                                                                                                          |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `creative-direction` | Before a new page or effect: the idea, the signature moment, the world, the motion language, what a jury scores, the self-critique                    |
+| `quality-loop`       | After every build and every change: the ten gates, the tool and pass mark for each, the order to fix in, when a gate will not pass                    |
+| `lighting`           | Placing or changing any light or environment: the rig by material, numbers as ratios of the scene's radius, exposure from the frame                   |
+| `transitions`        | An effect or transition on no list: masks, edges, scene-to-scene mixing, morphs into particles, page and full-screen effects, the vocabulary          |
+| `antialiasing`       | Jagged, shimmering or crawling edges: which of eight faults it is, the fix for each, how to prove it                                                  |
+| `reference-build`    | The brief is "like this site", with a link or the developer's assets: capture, the build sheet, the order of layers, the match loop, the handover     |
+| `site-types`         | Before any new site: which of ten kinds it is (product, journey, portfolio, software landing, editorial, configurator, world…) and the build for each |
+| `page-craft`         | The page around the scene: type scale, layout, smooth scroll (Lenis, GSAP), copy reveals, loader, cursor, page transitions, phone, reduced motion     |
+| `site-build`         | Building a page from nothing: the order of work, the numbers for each step, and the faults every first draft has                                      |
+| `modeling`           | There is no model file: lathe profiles, bevelled extrusions, cut detail, natural shapes, labels drawn on a canvas                                     |
+| `threejs`            | Before the first line of three.js: what was renamed or removed, defaults, units, the set-up that is right in r187                                     |
+| `award-sites`        | Planning a 3D site or asked for "something like igloo.inc / organimo": how those are really built, the pipeline, what makes them feel expensive       |
+| `rendering`          | Colour management, tone mapping, materials, environment lighting, shadows, post-processing order, anti-aliasing                                       |
+| `effects-cookbook`   | Asked for an effect by name: which ready effect to start from, patches for a model, GLSL building blocks, drei components                             |
+| `shaders`            | Writing or patching GLSL: ShaderMaterial, onBeforeCompile anchors, noise, fresnel, dissolve, debugging                                                |
+| `particles`          | Dust, snow, sparks, swarms: which technique for which count, GPGPU, soft particles                                                                    |
+| `volumetrics`        | Clouds, smoke, fog, light shafts: sprite stacks, ray marching, what makes it fast enough                                                              |
+| `performance`        | Budgets, draw calls, compression, adaptive quality, loading without hitches                                                                           |
+| `r3f`                | React Three Fiber and drei: the rules, the patterns, what must never be in a component                                                                |
+| `troubleshooting`    | Something does not work: nothing on screen, a model or texture wrong, slow, crashes, resize, shaders, R3F, WebGPU, the build                          |
+| `visual-qa`          | Something looks wrong, or the site must be tested: every bug, its cause, how to confirm, the fix                                                      |
+| `extension-ui`       | The developer asks where something is in the extension, or you need to tell them what to click: every panel, tab, switch and shortcut                 |
 
 ## 1. Connect
 
@@ -132,6 +214,21 @@ clean profile: a page behind a login will not load. When the extension is paired
 instead of the preview.
 
 ### With the extension
+
+**The Studio node panel.** The developer can set a task up in the extension instead of
+typing it: a **Target** (the whole scene, one model of their code, or one section of the
+page), a **Reference** picture, an **Idea** in a line, and nodes for Environment, Surface and
+Realism. `get_inspector_state` returns it as `studio`; when `studio.brief` is not null that
+is the request. Its `mode` decides the work:
+
+- `"tune"`: work on the models that are there (make no new ones), use `compare_to_reference`
+  with no `file` for their picture, and move the same look they see (`set_look`,
+  `set_surface`).
+- `"create"`: they ask for a new 3D model or a new section (`studio.create`), and the
+  extension makes nothing itself: you build it into their source files, following `brief`.
+  `get_inspector_state { picture: true }` shows you the picture they dropped.
+
+The `extension-ui` guide lists every node.
 
 The developer has switches in the inspector that change what your tools return.
 `get_inspector_state` reports them, and its `affectsYourTools` names the ones that matter
@@ -266,6 +363,7 @@ Start a "why is it slow / ugly / broken" task with the tool that measures it, no
 | Looks wrong at one moment                | `set_time`            | `pause`, then `step`, then screenshot. **Always `resume`.**                                                            |
 | Wrong on small or dense screens          | `set_viewport`        | `width`/`height`, then screenshot; `pixelRatio: 2` or `3`, then `get_performance`. **Always `reset: true` after.**     |
 | Pixelated, blurry, jagged, flickering    | `audit_visuals`       | `issues`, worst first: each has `evidence`, `cause`, `fix` and often `tryLive`                                         |
+| Edges jagged, sparkling or crawling      | `audit_visuals`       | `measured.hardEdgeShare` and `sharpEdgeWidth`, then the `antialiasing` guide: eight faults that look alike             |
 | Scroll camera jerky, busy, not cinematic | `audit_camera_motion` | `score`, `verdict`, `issues` with scroll ranges, `shots` (what the camera does where), `checkAt` (stops to screenshot) |
 
 ## Testing a 3D page for visual bugs
@@ -374,6 +472,26 @@ Prefer views over single keys; `edit_camera_path` is for a point between two vie
 The inspector's preview does not change the site's code: nothing is written until you save or
 edit the source.
 
+## Lighting and environment that fit the subject
+
+Never copy light numbers from another scene. Read this one and derive them (the `lighting`
+guide has the whole procedure):
+
+1. `describe_scene` for the radius **R** and the focus; `get_object` on the subject for its
+   bounds; `get_lighting` and `get_realism` for what is there.
+2. Pick the world by what the subject is mostly made of: `studio` for metal and glass,
+   `softbox` or `overcast` for matte, `night` for something that glows, a sky for a place.
+   Metal or glass with no environment is black, whatever the lights.
+3. Key light 35 to 50° to the side and 30 to 45° up at 4 R; a rim from behind at 1.5 to 2
+   times the key; fill from the world, not from another light. Shadow box ±1.3 times the
+   subject, with a contact shadow under it.
+4. Exposure from the frame: the lit side at about two thirds of white, under 1 % of the
+   frame at white, detail left in the shadow side. `review_site` reports `glare`,
+   `clipped-highlights` and `flat-frame`; lower the world before the exposure.
+5. Check every scroll stop, not only the top: turn the world or move one box when a stop
+   glares or goes flat. Fit again after a new model (`adapt_model`), a material change or a
+   new camera journey. `save_look` writes it.
+
 ## Making a scene look real
 
 Use this when the developer wants the scene to look realistic, premium, "like a product shot",
@@ -403,7 +521,8 @@ can do it: you cannot see your own code's result, but you can see the look's.
    | Sharp CG edges      | `bevel` `mode: "all"`, `amount` 0.03 to 0.08. Boxes and cylinders only; other shapes are bevelled in the modelling tool.                                                |
    | Clipped highlights  | `color.toneMapping`: `agx` (most natural), `aces` (contrast), `neutral` (brand colours stay exact). Then `exposure` in steps of 0.1.                                    |
    | Floating objects    | `shadows.mode: "on"`, `softness` 3 to 5. Needs a directional or spot light in the scene.                                                                                |
-   | Pixelated picture   | `quality.pixelRatio: 2`. Jagged edges: `effects.antialias`. Blurry floors: `quality.anisotropy`.                                                                        |
+   | Pixelated picture   | `quality.pixelRatio: 2`. Jagged edges: `effects.antialias` (multisampling plus SMAA on the finished picture). Blurry floors: `quality.anisotropy`.                      |
+   | Edges on 1× screens | `quality.supersample: true` draws 1× screens at 1.5. Sparkling metal: roughness 0.15 and up. The `antialiasing` guide has the rest.                                     |
    | Lens                | `effects`: `ao` on; `bloom` only when something is brighter than white, strength under 0.3; `vignette` under 0.35; `grain` under 0.2. More than that reads as a filter. |
 
 5. Read `notes` in every result. It lists what the page could not do: an effect that needs the
@@ -586,6 +705,27 @@ dissolve or reveal, colour by height.
   reported (`errors`, `missed`).
 - The result has `onBeforeCompile`: the same patch as source for the project. It is live only
   until that is written into the file.
+
+### Anything that is not on a list: effects and transitions
+
+A request no preset covers ("wipe between the two scenes like ink in water", "the bottle
+turns to dust and re-forms as the logo", "ripple the page where I click") is built from the
+same parts every time. Read the `transitions` guide, then:
+
+1. Name what changes (a surface, an object, the whole picture, the page) and drive it with
+   one number, `uProgress`, from 0 to 1. Scroll, time and clicks only feed that number.
+2. Build the **mask** first: for each pixel or vertex, when in 0 to 1 it changes (a wipe, a
+   radius from a point, noise, height, cells, depth, a painted texture). Write it straight
+   to the colour and look at it.
+3. Add the two end states, then the **edge** (a glow, a displacement, a colour split): the
+   edge is what makes it look designed rather than faded.
+4. Step `uProgress` through 0, 0.25, 0.5, 0.75 and 1 with a screenshot at each. A
+   scroll-driven transition must hold as a still at every value.
+5. Scene-to-scene: both scenes into multisampled half-float render targets, mixed on one
+   full-screen triangle, only while the transition runs. Or fly the camera through one
+   colour and swap on that frame: free, and the most cinematic.
+
+Every hard `step` in a shader is a jagged edge: use `smoothstep` with an `fwidth` width.
 
 ## Effects: particles, smoke, clouds, fog, your own shaders
 
@@ -800,71 +940,74 @@ is no file), and change only that value. The rules below apply the same way.
 
 ## Tools
 
-| Tool                    | Use                                                              |
-| ----------------------- | ---------------------------------------------------------------- |
-| `get_status`            | Connected? Which page, what is selected, how many changes        |
-| `open_preview`          | Open the page in a headless browser: work without the extension  |
-| `close_preview`         | Close that browser                                               |
-| `get_pairing_code`      | The code to type into the inspector (stdio mode only)            |
-| `find_objects`          | Search the live scene                                            |
-| `describe_scene`        | Scene scale, camera focus, camera, lights, counts: call first    |
-| `get_object`            | All values of one object, editable paths, bounds, source         |
-| `get_scene_snapshot`    | The whole scene tree as JSON (large; prefer `find_objects`)      |
-| `take_screenshot`       | See the result: `site`, `scene`, inspector; `compare` for both   |
-| `get_performance`       | Frame rate, frame time, draw calls, triangles, passes            |
-| `get_resources`         | Textures, geometries, materials by GPU memory                    |
-| `get_errors`            | Uncaught errors, console errors and warnings, failed shaders     |
-| `get_lighting`          | Lights, shadow set-up, and the problems found                    |
-| `get_animated_values`   | Which values the site's code drives over time or on scroll       |
-| `get_camera_views`      | The view on load and per section: pose, hold, changed            |
-| `set_camera_view`       | Set a view: frame an object, exact pose, or the developer's view |
-| `get_camera_path`       | Where the site camera is along the scroll                        |
-| `edit_camera_path`      | Edit the scroll path: start, move/add/remove keys, preview       |
-| `get_camera_path_edit`  | The edited path: keys, what changed, JSON and code               |
-| `save_camera_path`      | Write the path into the project as camera-path.json              |
-| `get_realism`           | Realism score, what is missing, and the current look             |
-| `fix_realism`           | Apply the one-click realism fixes live                           |
-| `set_look`              | Tune colour, world lighting, shadows, bevels, lens effects       |
-| `set_surface`           | What one object is made of: a preset or single values            |
-| `measure_look_cost`     | Frame time each part of the look costs                           |
-| `lighten_look`          | Step the look down until the frame rate is back                  |
-| `adapt_model`           | Fit the look to a new model; measure its size and grounding      |
-| `compare_to_reference`  | Differences from a reference picture, with a fix for each        |
-| `find_assets`           | Search free CC0 models, textures and lighting panoramas          |
-| `import_asset`          | Download one into the project, with the code that loads it       |
-| `create_site`           | Write a finished reference page into the project                 |
-| `create_scene`          | Write a working starter scene into the project                   |
-| `save_look`             | Write the look into the project as depthview-look.json           |
-| `get_site_controls`     | Controls the site declares with depthviewControls                |
-| `set_site_control`      | Change one of the site's own controls live                       |
-| `save_site_controls`    | Write changed control values back into the source                |
-| `get_shader`            | The GLSL that runs, with line numbers and uniforms               |
-| `set_shader`            | Try a new shader live; compile errors come back                  |
-| `patch_shader`          | Inject GLSL into a built-in material; returns onBeforeCompile    |
-| `list_effects`          | Effect kinds, presets, and every uniform with its range          |
-| `add_effect`            | Add particles, smoke, clouds, fog or a custom shader object      |
-| `set_effect`            | Tune an effect: uniforms, count, blending, shader source         |
-| `get_effect_code`       | The effect as an R3F component or three.js module                |
-| `audit_visuals`         | Find visual bugs from the set-up and the pixels of a frame       |
-| `audit_camera_motion`   | Judge the scroll-driven camera: jumps, reversals, pacing, roll   |
-| `diagnose`              | What is wrong with the page, in one call, worst first            |
-| `audit_motion`          | Every object: alive at rest, no snaps, no jumps on scroll        |
-| `review_site`           | Design review: a picture of every scroll stop and its faults     |
-| `three_docs`            | three.js docs for the installed version; manual pages            |
-| `get_guide`             | The reference guides, when the files cannot be read              |
-| `set_value`             | Change one value on the live page                                |
-| `set_values`            | Change several values at once, one undo step                     |
-| `add_object`            | Add a copy, a primitive, a group or a light; returns its JSX     |
-| `remove_object`         | Take an object out of the live scene                             |
-| `set_scroll`            | Scroll the site to a position                                    |
-| `set_time`              | Hold, step or release the site's animation                       |
-| `set_viewport`          | Resize the window, set the pixel ratio; `reset: true` to undo    |
-| `select_object`         | Show the developer which object you mean                         |
-| `undo_change`           | Take back the latest value change                                |
-| `reset_changes`         | Put everything back: values, objects, shaders                    |
-| `get_changes`           | Everything that differs from the loaded page, with source info   |
-| `apply_changes_to_code` | Write all value changes into the source                          |
-| `list_pending_edits`    | Edits the server could not apply exactly                         |
-| `get_edit_context`      | Source around a queued edit, and why it was queued               |
-| `apply_edit`            | Apply a queued edit, optionally with your own expression         |
-| `mark_edit_done`        | Report an edit you made with your own tools                      |
+| Tool                    | Use                                                               |
+| ----------------------- | ----------------------------------------------------------------- |
+| `get_status`            | Connected? Which page, what is selected, how many changes         |
+| `open_preview`          | Open the page in a headless browser: work without the extension   |
+| `close_preview`         | Close that browser                                                |
+| `get_pairing_code`      | The code to type into the inspector (stdio mode only)             |
+| `find_objects`          | Search the live scene                                             |
+| `describe_scene`        | Scene scale, camera focus, camera, lights, counts: call first     |
+| `get_object`            | All values of one object, editable paths, bounds, source          |
+| `get_scene_snapshot`    | The whole scene tree as JSON (large; prefer `find_objects`)       |
+| `take_screenshot`       | See the result: `site`, `scene`, inspector; `compare` for both    |
+| `get_performance`       | Frame rate, frame time, draw calls, triangles, passes             |
+| `get_resources`         | Textures, geometries, materials by GPU memory                     |
+| `get_errors`            | Uncaught errors, console errors and warnings, failed shaders      |
+| `get_lighting`          | Lights, shadow set-up, and the problems found                     |
+| `get_animated_values`   | Which values the site's code drives over time or on scroll        |
+| `get_camera_views`      | The view on load and per section: pose, hold, changed             |
+| `set_camera_view`       | Set a view: frame an object, exact pose, or the developer's view  |
+| `get_camera_path`       | Where the site camera is along the scroll                         |
+| `edit_camera_path`      | Edit the scroll path: start, move/add/remove keys, preview        |
+| `get_camera_path_edit`  | The edited path: keys, what changed, JSON and code                |
+| `save_camera_path`      | Write the path into the project as camera-path.json               |
+| `get_realism`           | Realism score, what is missing, and the current look              |
+| `fix_realism`           | Apply the one-click realism fixes live                            |
+| `set_look`              | Tune colour, world lighting, shadows, bevels, lens effects        |
+| `set_surface`           | What one object is made of: a preset or single values             |
+| `measure_look_cost`     | Frame time each part of the look costs                            |
+| `lighten_look`          | Step the look down until the frame rate is back                   |
+| `adapt_model`           | Fit the look to a new model; measure its size and grounding       |
+| `compare_to_reference`  | Differences from a reference picture, with a fix for each         |
+| `capture_reference`     | Read a reference site into a pack: page, type, colours, stops     |
+| `match_reference`       | Match score of your page against the pack, per stop, with fixes   |
+| `inspect_assets`        | The developer's models, textures, fonts: size, materials, loaders |
+| `find_assets`           | Search free CC0 models, textures and lighting panoramas           |
+| `import_asset`          | Download one into the project, with the code that loads it        |
+| `create_site`           | Write a finished reference page into the project                  |
+| `create_scene`          | Write a working starter scene into the project                    |
+| `save_look`             | Write the look into the project as depthview-look.json            |
+| `get_site_controls`     | Controls the site declares with depthviewControls                 |
+| `set_site_control`      | Change one of the site's own controls live                        |
+| `save_site_controls`    | Write changed control values back into the source                 |
+| `get_shader`            | The GLSL that runs, with line numbers and uniforms                |
+| `set_shader`            | Try a new shader live; compile errors come back                   |
+| `patch_shader`          | Inject GLSL into a built-in material; returns onBeforeCompile     |
+| `list_effects`          | Effect kinds, presets, and every uniform with its range           |
+| `add_effect`            | Add particles, smoke, clouds, fog or a custom shader object       |
+| `set_effect`            | Tune an effect: uniforms, count, blending, shader source          |
+| `get_effect_code`       | The effect as an R3F component or three.js module                 |
+| `audit_visuals`         | Find visual bugs from the set-up and the pixels of a frame        |
+| `audit_camera_motion`   | Judge the scroll-driven camera: jumps, reversals, pacing, roll    |
+| `diagnose`              | What is wrong with the page, in one call, worst first             |
+| `audit_motion`          | Every object: alive at rest, no snaps, no jumps on scroll         |
+| `review_site`           | Design review: a picture of every scroll stop and its faults      |
+| `three_docs`            | three.js docs for the installed version; manual pages             |
+| `get_guide`             | The reference guides, when the files cannot be read               |
+| `set_value`             | Change one value on the live page                                 |
+| `set_values`            | Change several values at once, one undo step                      |
+| `add_object`            | Add a copy, a primitive, a group or a light; returns its JSX      |
+| `remove_object`         | Take an object out of the live scene                              |
+| `set_scroll`            | Scroll the site to a position                                     |
+| `set_time`              | Hold, step or release the site's animation                        |
+| `set_viewport`          | Resize the window, set the pixel ratio; `reset: true` to undo     |
+| `select_object`         | Show the developer which object you mean                          |
+| `undo_change`           | Take back the latest value change                                 |
+| `reset_changes`         | Put everything back: values, objects, shaders                     |
+| `get_changes`           | Everything that differs from the loaded page, with source info    |
+| `apply_changes_to_code` | Write all value changes into the source                           |
+| `list_pending_edits`    | Edits the server could not apply exactly                          |
+| `get_edit_context`      | Source around a queued edit, and why it was queued                |
+| `apply_edit`            | Apply a queued edit, optionally with your own expression          |
+| `mark_edit_done`        | Report an edit you made with your own tools                       |

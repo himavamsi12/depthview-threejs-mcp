@@ -38,7 +38,8 @@ running.
 | Particles that form a shape, then another       | Sprites flowing between target positions                                 | `swarm` (drive `uShape`); your own targets: see below           |
 | Clouds, fog, mist you can fly through           | A ray-marched volume in a box                                            | `clouds`, `fog` kinds (the `volumetrics` guide)                 |
 
-Not on the list: read "Building one that is not here".
+Not on the list: read "Building one that is not here", and the `transitions` guide, which
+takes any effect or transition apart into a mask, two states, an edge and a driver.
 
 ## Effects on the user's own model
 

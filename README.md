@@ -11,6 +11,48 @@ React Three Fiber sites, with or without the Depthview Chrome extension.
 /plugin install depthview@depthview
 ```
 
+## Same brief, with and without the skill
+
+Six builds by Claude Fable 5.2 (`claude -p`, no human in the loop). Each brief was built
+twice in a fresh Vite + three.js folder: once with the same tools and no Depthview, once
+with the Depthview MCP and skill. All six pages were then scored by the same script (eight
+gates: errors, review, camera, motion, draw calls, triangles, texture memory, page). One run
+per brief, so read this as a sample, not a benchmark.
+
+| Brief | Gates passed (without / with) | Triangles (without / with) | Build time (without / with) |
+| ----- | ----------------------------- | -------------------------- | --------------------------- |
+| A gin page in the style of a reference site | 7/8 / **8/8** | 182 k / **50 k** | **11** / 23 min |
+| An outdoor brand with a living landscape | 5/8 / 5/8 | 2.08 M / **986 k** | 16 / **12** min |
+| An abstract hero for an AI company | 5/8 / **6/8** | **10 k** / 81 k | **4** / 5 min |
+
+All six ran at 60 fps.
+
+**1. "Build me a page like this one, for my own gin."** The reference is a dark, warm
+perfume page (left). With the skill, Claude captured it first (`capture_reference`), wrote a
+build sheet, and closed the gap with `match_reference` until it stopped moving: the page
+scores **84** against the reference on desktop, against **75** without the skill. It took
+twice as long to get there. On a phone the two are close (74 with, 78 without): the skill's
+loop matched desktop only, the next thing to fix.
+
+| Reference | Without the skill (75) | With the skill (84) |
+| --------- | ---------------------- | ------------------- |
+| ![The reference: a dark, warm perfume page](docs/ab-reference-noctua.jpg) | ![Without: a teal bottle on a dark stage](docs/ab-reference-product-base.jpg) | ![With: a dark warm stage, copper light, the bottle framed as in the reference](docs/ab-reference-product-skill.jpg) |
+
+**2. "A living landscape: hills, grass in the wind, a lake, low evening sun."** Both pass
+five gates; both still have copy that cannot be read over the picture. Without the skill
+the page also has a hard line across the frame and twice the triangles.
+
+| Without the skill | With the skill |
+| ----------------- | -------------- |
+| ![Without: a stylised valley with a lake and grass, 2 million triangles](docs/ab-world-landing-base.jpg) | ![With: hills in evening haze, a lake and a path through grass, under 1 million triangles](docs/ab-world-landing-skill.jpg) |
+
+**3. "Something abstract that feels like computation. One screen."** Without the skill the
+page logs errors at load; with it, none.
+
+| Without the skill | With the skill |
+| ----------------- | -------------- |
+| ![Without: orange paths through a wire grid](docs/ab-abstract-hero-base.jpg) | ![With: a grid of nodes, some glowing, beside a serif headline](docs/ab-abstract-hero-skill.jpg) |
+
 ## What the review changes
 
 A 3D scroll site was built with no tools and checked only by eye. Then Claude ran the

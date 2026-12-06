@@ -11,6 +11,66 @@ React Three Fiber sites, with or without the Depthview Chrome extension.
 /plugin install depthview@depthview
 ```
 
+## New: cinematic, footage-led sites
+
+> Ships with `depthview-mcp` 0.8.0. Until that version is on npm, the plugin still runs 0.7.0
+> and these tools are not available yet.
+
+Many landing pages that look award level are not 3D scenes the visitor flies through. They are
+**footage-led**: a few short clips and stills (the *plates*) drawn through one live colour
+grade with film grain and halation, one clip scrubbed by scroll at the signature moment, and
+big editorial type that rises line by line. Paid site builders sell this look. Depthview now
+builds it from a plain prompt, for free: the plates are rendered from the project's own
+three.js scene on your machine.
+
+### Before and after
+
+| | Before (0.7.0) | After (0.8.0) |
+| --- | --- | --- |
+| Kinds of page | 3D scene pages (product, journey, world…) | Also footage-led pages, graded live |
+| Where the pictures come from | The live scene only | Plates: baked from the three.js scene, your own clips, or generated with your own key |
+| New tools | — | `render_plate` (bake a shot to video, free), `encode_media` (bring a clip in), `generate_media` (optional, your `FAL_KEY`) |
+| `create_site` templates | `product-site` | `product-site`, **`cinematic-site`** |
+| Colour | A last pass with vignette and grain | A full grade per section: lift/gamma/gain, three-tone brand palette, halation, lens fringe, grain, vignette, a cursor lens (halftone, dither, thermal, negative) |
+| Cuts between sections | — | A light-first dissolve that blends plate and grade together (no ghosting) |
+| Scroll-scrubbed video | — | Clips encoded with a key frame every 6 frames, eased to scroll: no stepping |
+| How Claude starts | Decides the idea, then builds | Writes `BRIEF.md` first: every section's copy, plate, look and lens, plus a shot list |
+| Guide | — | `cinematic-media`: the brief, the shot list, the grade in numbers, type, motion, gates |
+
+### The grade: one baked plate, before and after
+
+The left picture is a frame exactly as `render_plate` baked it from the three.js scene: clean,
+no grade. The right one is the same plate on the page, graded live, with type and frame.
+
+| Before: the raw plate | After: graded, on the page |
+| --- | --- |
+| ![Before: the raw baked render of a perfume bottle, flat and clean](docs/cine-plate-raw.jpg) | ![After: the same plate graded with deeper blacks, warm halation and grain, under the headline "Night, distilled."](docs/cine-hero.jpg) |
+
+### The scrubbed reveal
+
+One 5-second shot, baked with `render_plate { kind: "scrub" }` and tied to scroll. It opens
+as a silhouette and ends on the brass cap; captions change at each beat.
+
+| Start of the scroll | Middle | Next chapter |
+| --- | --- | --- |
+| ![The bottle as a dark silhouette: "It begins as a silhouette."](docs/cine-scrub-1.jpg) | ![The light reaches the glass: "Then the light finds the glass."](docs/cine-scrub-3.jpg) | ![Close on the brass cap: "And settles on the brass."](docs/cine-detail.jpg) |
+
+Glass cards over a detail loop, with a softer film look:
+
+![Three glass cards for the notes over a looping close-up of the cap](docs/cine-spec.jpg)
+
+### Try it
+
+```text
+Make a cinematic landing page for a small coffee roaster: dark, warm, film grain,
+a scroll-scrubbed shot of beans pouring at the top.
+```
+
+Claude writes the brief, runs `create_site { template: "cinematic-site" }`, rewrites the
+scene's subject and shots, bakes every plate with `render_plate`, then reviews desktop and
+phone. Baking needs [ffmpeg](https://ffmpeg.org/download.html). Four plates at 1920 × 1080
+took about 2 minutes on a laptop. With baked plates, the page above costs 2 draw calls.
+
 ## Same brief, with and without the skill
 
 Six builds by Claude Fable 5.2 (`claude -p`, no human in the loop). Each brief was built

@@ -11,6 +11,84 @@ React Three Fiber sites, with or without the Depthview Chrome extension.
 /plugin install depthview@depthview
 ```
 
+## Radio Island: a Blender film, rebuilt live in three.js
+
+A radio hut on an island in a lake, in autumn rain and in snow. **No model files, no image files.**
+Every plank, tree, stone and neon letter is built by JavaScript when the page opens, and the camera
+circles it live.
+
+![Radio Island in autumn rain: a small hut with a red RADIO sign on a grassy island, mirrored in a dark lake](docs/radio-rain.jpg)
+
+![Radio Island in snow: the same island at blue hour, bare trees and firs in the mist](docs/radio-snow.jpg)
+
+### Next to the film
+
+The look was designed first as a Blender film. Then every shape, material and lamp was written
+again in code and compared with the film, frame by frame.
+
+| Blender, 60 to 100 seconds a frame¹ | three.js, 60 frames a second² |
+| ----------------------------------- | ------------------------------ |
+| ![Blender: the island in rain](docs/radio-blender-rain.jpg) | ![three.js: the same moment in rain](docs/radio-threejs-rain.jpg) |
+| ![Blender: the island in snow](docs/radio-blender-snow.jpg) | ![three.js: the same moment in snow](docs/radio-threejs-snow.jpg) |
+
+<sub>¹ On two CPU cores, no graphics card. ² At 2047 × 1125, on one laptop.</sub>
+
+### How it is built
+
+| 1. Shapes | 2. Light and materials |
+| --------- | ---------------------- |
+| ![The whole scene in plain grey](docs/radio-step-1-shapes.jpg) | ![The scene with coloured materials and lamp light, black sky and water](docs/radio-step-2-light.jpg) |
+| The hut is made of boxes and tubes. Trees grow toward random points in their crown. Stones are spheres cut by random planes. | Paint, wood, tin and stone are noise in the shader. The light of 15 lamps is worked out once, at the start. |
+
+| 3. Sky, fog and water | 4. Glow and weather |
+| --------------------- | ------------------- |
+| ![The scene with a night sky, mist and a mirroring lake](docs/radio-step-3-air-water.jpg) | ![The finished picture with neon glow, rain and falling leaves](docs/radio-step-4-weather.jpg) |
+| Far things fade into the colour of the sky behind them. The lake mirrors a second, lighter drawing of the scene. | Neon glow, the colour curve, then rain and leaves over the picture. |
+
+It holds up close, because it is real geometry:
+
+| Rain | Snow |
+| ---- | ---- |
+| ![Close to the hut in the rain: planks, ivy, books in the lit window](docs/radio-close-rain.jpg) | ![Close to the hut in the snow: tin roof, neon tubes, a barrel](docs/radio-close-snow.jpg) |
+
+| | |
+| - | - |
+| Whole download | **772 KB**: 101 KB of code and 671 KB of three.js (203 KB compressed) |
+| Triangles per frame | 3.3 million in rain, 1.5 million in snow |
+| Far forest | 1,400 trees and bushes in one draw call: flat pictures taken from 8 sides |
+
+Radio Island was built with Claude in plain three.js, without the Depthview tools. Its method is
+now in the skill below, step by step:
+[radio-island.md](plugins/claude-code/skills/threejs-boost/references/radio-island.md).
+
+## New skill: `threejs-boost`
+
+For the 3D site you already have: **the same picture for less work.** Claude measures what the page
+really costs, draws less, loads less, fakes what is expensive, and checks that the look did not
+change.
+
+```text
+My three.js site heats up the laptop. Make it lighter without changing how it looks.
+```
+
+It comes with two scripts, no packages needed:
+
+- `measure.mjs` counts the frames, pixels and GPU time a page really uses. 60 fps alone does not
+  tell you whether a page is light.
+- `boost.js` goes in front of any WebGL page, with no change to its code.
+
+A plain test page (40 lit objects, 2× screen) before and after `boost.js`:
+
+| | Before | After |
+| - | ------ | ----- |
+| Frames drawn per second | 60 | 30, and 60 while you touch it |
+| Pixels drawn per second | 15.4 million | **4.3 million (72 % less)** |
+| Scrolled out of view | still 60 | **0** |
+| Picture changed | – | 0.01 % |
+
+One simple page in headless Chrome, so read it as a check, not as a promise for every site.
+Details: [threejs-boost](plugins/claude-code/skills/threejs-boost/SKILL.md).
+
 ## New: cinematic, footage-led sites
 
 > Ships with `depthview-mcp` 0.8.0. Until that version is on npm, the plugin still runs 0.7.0

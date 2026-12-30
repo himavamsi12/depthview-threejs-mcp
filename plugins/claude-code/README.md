@@ -28,4 +28,8 @@ Slash commands, from the server's MCP prompts:
 `skills/depthview/` holds the skill: `SKILL.md` and the reference guides in `references/`.
 The same files ship inside the `depthview-mcp` npm package.
 
+`skills/threejs-boost/` is a second skill that works without the server and the extension: it makes an
+existing three.js site lighter without changing its look. Ask for it ("make this 3D site lighter")
+or run `/depthview:threejs-boost`. Its scripts need Node 22 and Chrome.
+
 Without the plugin, `npx depthview-mcp init` in the project sets up the same server and skill.
